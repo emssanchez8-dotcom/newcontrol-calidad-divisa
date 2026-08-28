@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Calidad del Proyecto Divisa La Arena</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --orange:#f5820e; --orange-dark:#e06d00;
+    --green:#2e8b3d; --green-dark:#236e30;
+    --blue:#1f7fd1; --blue-dark:#1667a8;
+    --purple:#6a3fc7; --purple-dark:#57339f;
+    --teal:#0e7d6f; --teal-dark:#0b6459;
+    --red:#d43b3b; --red-dark:#b32e2e;
+    --bg:#eef0f2; --card:#ffffff; --ink:#1c2430; --sub:#5b6674;
+    --line:#dfe3e8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding-bottom:40px;
+  }
+  header{
+    background:linear-gradient(135deg,var(--orange),var(--orange-dark));
+    color:#fff; padding:18px 20px 22px; position:relative;
+  }
+  header h1{margin:0; font-size:17px; line-height:1.3; display:flex; align-items:flex-start; gap:8px; padding-right:70px;}
+  header p{margin:4px 0 0; font-size:13px; opacity:.92;}
+  .back-btn{
+    position:absolute; right:16px; top:16px; background:rgba(255,255,255,.22);
+    border:none; color:#fff; padding:8px 14px; border-radius:10px; font-size:13px;
+    font-weight:600; cursor:pointer;
+  }
+  .back-btn:hover{background:rgba(255,255,255,.32);}
+  main{max-width:560px; margin:18px auto; padding:0 16px;}
+  .menu-btn{
+    display:flex; align-items:center; gap:10px; width:100%; border:none; color:#fff;
+    padding:16px 18px; border-radius:14px; font-size:16px; font-weight:700;
+    margin-bottom:12px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.12);
+    text-align:left;
+  }
+  .menu-btn:active{transform:scale(.99);}
+  .b-green{background:linear-gradient(135deg,var(--green),var(--green-dark));}
+  .b-blue{background:linear-gradient(135deg,var(--blue),var(--blue-dark));}
+  .b-orange{background:linear-gradient(135deg,var(--orange),var(--orange-dark));}
+  .b-purple{background:linear-gradient(135deg,var(--purple),var(--purple-dark));}
+  .b-teal{background:linear-gradient(135deg,var(--teal),var(--teal-dark));}
+  .b-slate{background:linear-gradient(135deg,#5b6b7c,#44515f);}
+  .b-pink{background:linear-gradient(135deg,#d6336c,#a82552);}
+  .card{
+    background:var(--card); border-radius:14px; padding:18px; margin-bottom:14px;
+    box-shadow:0 1px 4px rgba(0,0,0,.08); border:1px solid var(--line);
+  }
+  label.field-label{display:block; font-size:13px; font-weight:700; color:var(--sub); margin-bottom:6px; text-transform:uppercase; letter-spacing:.03em;}
+  input[type=text], input[type=date], textarea{
+    width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--line);
+    font-size:15px; font-family:inherit; background:#fbfbfc; color:var(--ink);
+  }
+  input:focus, textarea:focus{outline:2px solid var(--blue); outline-offset:1px;}
+  textarea{resize:vertical; min-height:70px;}
+  .field{margin-bottom:16px;}
+  .checklist{display:flex; flex-direction:column; gap:2px;}
+  .check-item{
+    display:flex; align-items:flex-start; gap:10px; padding:11px 10px;
+    border-radius:10px; cursor:pointer; border:1px solid transparent;
+  }
+  .check-item:hover{background:#f3f5f7;}
+  .check-item input{width:20px; height:20px; margin-top:1px; accent-color:var(--orange); flex-shrink:0;}
+  .check-item.checked{background:#fff4e8; border-color:#f5c98a;}
+  .check-item span{font-size:14.5px; line-height:1.35;}
+  .others-box{margin-top:10px; padding-top:12px; border-top:1px dashed var(--line);}
+  .others-row{display:flex; gap:8px; margin-bottom:8px;}
+  .others-row input{flex:1;}
+  .add-btn{
+    background:var(--blue); color:#fff; border:none; border-radius:10px; padding:0 16px;
+    font-weight:700; font-size:14px; cursor:pointer;
+  }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; background:#eef2ff; color:#33408a;
+    border-radius:999px; padding:6px 10px; font-size:13px; margin:0 6px 6px 0; font-weight:600;
+  }
+  .chip button{border:none; background:none; color:#33408a; cursor:pointer; font-weight:900; padding:0; line-height:1;}
+  .save-btn{
+    width:100%; padding:14px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--green),var(--green-dark));
+    color:#fff; font-weight:800; font-size:16px; cursor:pointer; margin-top:6px;
+  }
+  .save-btn:disabled{opacity:.5; cursor:not-allowed;}
+  .msg{font-size:13px; padding:10px 12px; border-radius:10px; margin-top:10px; display:none;}
+  .msg.ok{background:#e6f6e8; color:#1e6b2b; display:block;}
+  .record{
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px;
+  }
+  .record-top{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;}
+  .record-date{font-weight:800; font-size:14px;}
+  .record-loc{color:var(--sub); font-size:13px;}
+  .record ul{margin:6px 0 0; padding-left:18px;}
+  .record li{font-size:13.5px; margin-bottom:2px;}
+  .record .notes{font-size:13px; color:var(--sub); margin-top:6px; font-style:italic;}
+  .del-btn{background:none; border:none; color:var(--red); font-size:12px; font-weight:700; cursor:pointer;}
+  .empty{text-align:center; color:var(--sub); padding:30px 10px; font-size:14px;}
+  .summary{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;}
+  .summary .stat{
+    background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:12.5px;
+    flex:1 1 auto; min-width:150px;
+  }
+  .summary .stat b{display:block; font-size:20px; color:var(--ink);}
+  .pdf-btn{
+    width:100%; padding:12px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--purple),var(--purple-dark));
+    color:#fff; font-weight:800; font-size:15px; cursor:pointer; margin-bottom:16px; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .section-title{font-size:14px; font-weight:800; color:var(--sub); margin:18px 0 8px; text-transform:uppercase; letter-spacing:.03em;}
+  .search-box{margin-bottom:16px;}
+  .bar-row{margin-bottom:12px;}
+  .bar-row .bar-label{display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; gap:8px;}
+  .bar-row .bar-label span:first-child{font-weight:600; color:var(--ink);}
+  .bar-row .bar-label span:last-child{font-weight:800; color:var(--sub); flex-shrink:0;}
+  .bar-track{background:#eef0f2; border-radius:8px; height:14px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:8px; background:linear-gradient(90deg,var(--orange),var(--orange-dark));}
+  .month-chart{display:flex; align-items:flex-end; gap:10px; height:140px; padding:10px 4px 0; border-bottom:1px solid var(--line);}
+  .month-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+  .month-bar{width:60%; border-radius:6px 6px 0 0; background:linear-gradient(180deg,var(--blue),var(--blue-dark)); min-height:2px;}
+  .month-count{font-size:11px; font-weight:800; margin-bottom:2px; color:var(--sub);}
+  .month-label{font-size:11px; color:var(--sub); margin-top:6px; text-align:center;}
+  .photo-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px;}
+  .photo-thumb{position:relative; border-radius:10px; overflow:hidden; aspect-ratio:1/1; border:1px solid var(--line); background:#f3f5f7;}
+  .photo-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+  .photo-thumb button{
+    position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%;
+    background:rgba(0,0,0,.6); color:#fff; border:none; font-weight:900; font-size:13px; cursor:pointer;
+    line-height:1; display:flex; align-items:center; justify-content:center;
+  }
+  .photo-hint{font-size:12px; color:var(--sub); margin-top:6px;}
+  .record-photos{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px;}
+  .record-photos img{
+    width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--line); cursor:pointer;
+  }
+  .loading{text-align:center; color:var(--sub); padding:20px; font-size:14px;}
+  .toast{
+    position:fixed; left:50%; top:16px; transform:translate(-50%,-140%);
+    z-index:999; background:var(--ink); color:#fff; padding:13px 20px; border-radius:12px;
+    font-size:14.5px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.25);
+    display:flex; align-items:center; gap:8px; max-width:90%; text-align:center;
+    transition:transform .28s ease;
+  }
+  .toast.show{transform:translate(-50%,0);}
+  .toast.ok{background:#236e30;}
+  .toast.error{background:#a92222;}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<header>
+  <button class="back-btn" id="backBtn" style="display:none;" onclick="goHome()">← Menú</button>
+  <h1 id="pageTitle">🛠️ Control de Calidad del Proyecto Divisa La Arena</h1>
+  <p id="pageSubtitle">Postes · Armado · Retenidas</p>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <div id="view-home">
+    <button class="menu-btn b-green" onclick="goTo('new')">✅ Nuevo Registro de Calidad</button>
+    <button class="menu-btn b-blue" onclick="goTo('weekly')">🗓️ Reporte Semanal de Calidad</button>
+    <button class="menu-btn b-orange" onclick="goTo('monthly')">📄 Reporte Mensual de Calidad</button>
+    <button class="menu-btn b-purple" onclick="goTo('annual')">📈 Reporte Anual de Calidad</button>
+    <button class="menu-btn b-teal" onclick="goTo('general')">📋 Reporte General de Calidad (Todo)</button>
+    <button class="menu-btn b-slate" onclick="goTo('history')">🕘 Historial</button>
+    <button class="menu-btn b-pink" onclick="goTo('chart')">📊 Gráfico</button>
+  </div>
+
+  <!-- NEW RECORD -->
+  <div id="view-new" style="display:none;">
+    <div class="card">
+      <div class="field">
+        <label class="field-label">Fecha</label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="field">
+        <label class="field-label">Hallazgos de calidad</label>
+        <div class="checklist" id="checklist"></div>
+        <div class="others-box">
+          <label class="field-label">Otros</label>
+          <div class="others-row">
+            <input type="text" id="f-other-input" placeholder="Describe otro hallazgo...">
+            <button class="add-btn" onclick="addOther()">Agregar</button>
+          </div>
+          <div id="others-chips"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Fotos (máx. 5)</label>
+        <input type="file" id="f-photo-input" accept="image/*" multiple onchange="handlePhotoInput(event)">
+        <div class="photo-hint" id="photo-hint">0 de 5 fotos agregadas</div>
+        <div class="photo-grid" id="photo-grid"></div>
+      </div>
+      <div class="field">
+        <label class="field-label">Notas adicionales</label>
+        <textarea id="f-notes" placeholder="Observaciones opcionales..."></textarea>
+      </div>
+      <button class="save-btn" id="save-btn" onclick="saveRecord()">Guardar Registro</button>
+      <div class="msg" id="save-msg"></div>
+    </div>
+  </div>
+
+  <!-- WEEKLY -->
+  <div id="view-weekly" style="display:none;"></div>
+  <!-- MONTHLY -->
+  <div id="view-monthly" style="display:none;"></div>
+  <!-- ANNUAL -->
+  <div id="view-annual" style="display:none;"></div>
+  <!-- GENERAL -->
+  <div id="view-general" style="display:none;"></div>
+  <!-- HISTORY -->
+  <div id="view-history" style="display:none;"></div>
+  <!-- CHART -->
+  <div id="view-chart" style="display:none;"></div>
+
+</main>
+
+<script>
+const ISSUES = [
+  "Poste desaplomado",
+  "Corregir armado primario",
+  "Falta aterrizaje de armado primario",
+  "Falta tensar el conductor ecológico",
+  "Falta colocar los separadores de línea",
+  "Excedente de tierra",
+  "Poste con la raya roja visible",
+  "Falta colocar la puesta a tierra",
+  "Falta colocar cuñas",
+  "Falta retenida vertical",
+  "Falta retenida sencilla",
+  "Falta tubo amarillo"
+];
+
+let toastTimer = null;
+function showToast(message, type){
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.className = 'toast'; }, 3200);
+}
+
+let records = [];
+let currentOthers = [];
+let currentPhotos = [];
+let isProcessingPhotos = false;
+let isSaving = false;
+const MAX_PHOTOS = 5;
+const STORAGE_KEY = 'quality-records';
+const PHOTO_KEY_PREFIX = 'quality-photos-';
+
+// Storage layer: uses Claude's window.storage when available (inside the Claude artifact
+// viewer). Falls back to the browser's own localStorage so the app also works as a
+// standalone page opened directly in a browser.
+const hasClaudeStorage = (typeof window !== 'undefined') && !!window.storage &&
+  typeof window.storage.set === 'function' && typeof window.storage.get === 'function';
+
+async function storageSet(key, value){
+  if(hasClaudeStorage){
+    try{
+      const r = await window.storage.set(key, value, false);
+      if(!r){
+        const err = new Error('El almacenamiento de Claude rechazó el guardado (respuesta vacía). Puede deberse a que la foto/registro es muy pesado.');
+        err.code = 'STORAGE_NULL_RESULT';
+        throw err;
+      }
+      return r;
+    }catch(e){
+      console.error('storage.set failed', e);
+      if(!e.code){ e.code = 'STORAGE_EXCEPTION'; }
+      throw e;
+    }
+  }
+  try{
+    localStorage.setItem(key, value);
+    return { key, value, shared:false };
+  }catch(e){
+    console.error('localStorage.setItem failed', e);
+    // Surface the REAL browser error (e.g. QuotaExceededError) instead of swallowing it,
+    // so the user sees an actionable message instead of a generic one.
+    const isQuota = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota/i.test(e.message||''));
+    const err = new Error(isQuota
+      ? 'El almacenamiento del navegador está lleno (límite de espacio local alcanzado). Borra fotos de registros antiguos o borra los datos del sitio en el navegador para liberar espacio.'
+      : 'Error del navegador al guardar: ' + (e && e.name ? e.name + ' - ' : '') + (e && e.message ? e.message : 'desconocido'));
+    err.code = isQuota ? 'QUOTA_EXCEEDED' : 'BROWSER_STORAGE_ERROR';
+    throw err;
+  }
+}
+
+async function storageGet(key){
+  if(hasClaudeStorage){
+    try{ return await window.storage.get(key, false); }
+    catch(e){ return null; }
+  }
+  const v = localStorage.getItem(key);
+  return v !== null ? { key, value:v, shared:false } : null;
+}
+
+async function storageDelete(key){
+  if(hasClaudeStorage){
+    try{ return await window.storage.delete(key, false); }
+    catch(e){ return null; }
+  }
+  try{ localStorage.removeItem(key); return { key, deleted:true, shared:false }; }
+  catch(e){ return null; }
+}
+
+const titles = {
+  home: ["🛠️ Control de Calidad del Proyecto Divisa La Arena", "Postes · Armado · Retenidas"],
+  new: ["✅ Nuevo Registro", "Marca los hallazgos encontrados"],
+  weekly: ["🗓️ Reporte Semanal", "Últimos 7 días"],
+  monthly: ["📄 Reporte Mensual", "Mes en curso"],
+  annual: ["📈 Reporte Anual", "Año en curso"],
+  general: ["📋 Reporte General", "Historial completo"],
+  history: ["🕘 Historial", "Busca y revisa todos los registros"],
+  chart: ["📊 Gráfico de Calidad", "Estadísticas de hallazgos"]
+};
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function buildChecklist(){
+  const box = document.getElementById('checklist');
+  box.innerHTML = '';
+  ISSUES.forEach((issue, i) => {
+    const id = 'chk'+i;
+    const row = document.createElement('label');
+    row.className = 'check-item';
+    row.htmlFor = id;
+    row.innerHTML = `<input type="checkbox" id="${id}" value="${issue}" onchange="toggleChecked(this)"><span>${issue}</span>`;
+    box.appendChild(row);
+  });
+}
+
+function toggleChecked(input){
+  input.closest('.check-item').classList.toggle('checked', input.checked);
+}
+
+function addOther(){
+  const input = document.getElementById('f-other-input');
+  const val = input.value.trim();
+  if(!val) return;
+  currentOthers.push(val);
+  input.value = '';
+  renderOthers();
+}
+
+function removeOther(idx){
+  currentOthers.splice(idx,1);
+  renderOthers();
+}
+
+function renderOthers(){
+  const box = document.getElementById('others-chips');
+  box.innerHTML = currentOthers.map((o,i) =>
+    `<span class="chip">${escapeHtml(o)} <button onclick="removeOther(${i})">×</button></span>`
+  ).join('');
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function handlePhotoInput(event){
+  const files = Array.from(event.target.files || []);
+  event.target.value = '';
+  if(!files.length) return;
+
+  const remaining = MAX_PHOTOS - currentPhotos.length;
+  if(remaining <= 0){
+    alert('Ya agregaste el máximo de 5 fotos.');
+    return;
+  }
+  const toProcess = files.slice(0, remaining);
+  if(files.length > remaining){
+    alert('Solo se agregarán ' + remaining + ' foto(s) más; el máximo es 5.');
+  }
+
+  // Lock photo input + save button while photos are being read/compressed. Without this,
+  // tapping "Guardar" while large gallery photos are still processing would save the
+  // record before the photos finished being added to currentPhotos (or before decoding
+  // failures were known), which is what caused records to save without their photos and
+  // sometimes to error out.
+  isProcessingPhotos = true;
+  updateSaveButtonState();
+  const input = document.getElementById('f-photo-input');
+  input.disabled = true;
+
+  const hint = document.getElementById('photo-hint');
+  hint.textContent = 'Procesando ' + toProcess.length + ' foto(s)... no cierres ni guardes todavía.';
+
+  Promise.all(toProcess.map(compressImageFile)).then(results => {
+    const okPhotos = results.filter(r => r && r.dataUrl).map(r => r.dataUrl);
+    const failedCount = results.filter(r => !r || !r.dataUrl).length;
+    okPhotos.forEach(d => currentPhotos.push(d));
+
+    isProcessingPhotos = false;
+    renderPhotoGrid();
+    updateSaveButtonState();
+
+    if(failedCount > 0){
+      alert('No se pudieron procesar ' + failedCount + ' foto(s) (formato no compatible o archivo dañado). Intenta tomarlas de nuevo o exportarlas como JPG/PNG.');
+      showToast('⚠️ ' + failedCount + ' foto(s) no se pudieron agregar', 'error');
+    }
+  }).catch(() => {
+    isProcessingPhotos = false;
+    renderPhotoGrid();
+    updateSaveButtonState();
+    alert('Ocurrió un error al procesar las fotos. Intenta de nuevo con menos fotos o una a la vez.');
+  });
+}
+
+function updateSaveButtonState(){
+  const btn = document.getElementById('save-btn');
+  if(!btn) return;
+  btn.disabled = isProcessingPhotos || isSaving;
+  btn.textContent = isProcessingPhotos ? 'Procesando fotos...' : (isSaving ? 'Guardando...' : 'Guardar Registro');
+}
+
+function compressImageFile(file){
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        try{
+          const maxDim = 900;
+          let w = img.width, h = img.height;
+          if(w > h && w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; }
+          else if(h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.62) });
+        }catch(err){
+          console.error('Error comprimiendo imagen', err);
+          resolve(null);
+        }
+      };
+      // Fires for formats the browser can't decode as an <img> (e.g. some HEIC/HEIF
+      // photos straight from a phone gallery, or corrupted files).
+      img.onerror = () => resolve(null);
+      img.src = e.target.result;
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+
+function removePhoto(idx){
+  currentPhotos.splice(idx,1);
+  renderPhotoGrid();
+}
+
+function renderPhotoGrid(){
+  const grid = document.getElementById('photo-grid');
+  grid.innerHTML = currentPhotos.map((p,i) =>
+    `<div class="photo-thumb"><img src="${p}"><button onclick="removePhoto(${i})">×</button></div>`
+  ).join('');
+  if(!isProcessingPhotos){
+    const hint = document.getElementById('photo-hint');
+    hint.textContent = currentPhotos.length + ' de ' + MAX_PHOTOS + ' fotos agregadas';
+  }
+  const input = document.getElementById('f-photo-input');
+  input.disabled = isProcessingPhotos || currentPhotos.length >= MAX_PHOTOS;
+}
+
+function goTo(view){
+  document.getElementById('view-home').style.display = 'none';
+  document.getElementById('view-new').style.display = 'none';
+  document.getElementById('view-weekly').style.display = 'none';
+  document.getElementById('view-monthly').style.display = 'none';
+  document.getElementById('view-annual').style.display = 'none';
+  document.getElementById('view-general').style.display = 'none';
+  document.getElementById('view-history').style.display = 'none';
+  document.getElementById('view-chart').style.display = 'none';
+
+  document.getElementById('view-'+view).style.display = 'block';
+  document.getElementById('backBtn').style.display = view === 'home' ? 'none' : 'block';
+  document.getElementById('pageTitle').textContent = titles[view][0];
+  document.getElementById('pageSubtitle').textContent = titles[view][1];
+
+  if(view === 'new'){
+    document.getElementById('f-date').value = todayStr();
+    document.getElementById('f-notes').value = '';
+    currentOthers = [];
+    currentPhotos = [];
+    buildChecklist();
+    renderOthers();
+    renderPhotoGrid();
+    document.getElementById('save-msg').style.display = 'none';
+  } else if(view === 'weekly'){
+    renderReport('weekly', filterByDays(7));
+  } else if(view === 'monthly'){
+    renderReport('monthly', filterByMonth());
+  } else if(view === 'annual'){
+    renderReport('annual', filterByYear());
+  } else if(view === 'general'){
+    renderReport('general', records.slice());
+  } else if(view === 'history'){
+    renderHistory('');
+  } else if(view === 'chart'){
+    renderChart();
+  }
+}
+
+function goHome(){ goTo('home'); }
+
+function filterByDays(days){
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - days);
+  return records.filter(r => new Date(r.date) >= cutoff);
+}
+function filterByMonth(){
+  const now = new Date();
+  return records.filter(r => {
+    const d = new Date(r.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+}
+function filterByYear(){
+  const now = new Date();
+  return records.filter(r => new Date(r.date).getFullYear() === now.getFullYear());
+}
+
+function recordCardHtml(r){
+  return `<div class="record">
+        <div class="record-top">
+          <div>
+            <div class="record-date">${formatDate(r.date)}</div>
+          </div>
+          <button class="del-btn" onclick="deleteRecord('${r.id}')">Eliminar</button>
+        </div>
+        <ul>${r.issues.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+        ${r.notes ? `<div class="notes">${escapeHtml(r.notes)}</div>` : ''}
+        ${r.photos && r.photos.length ? `<div class="record-photos">${r.photos.map(p => `<img src="${p}" onclick="window.open(this.src)">`).join('')}</div>` : ''}
+      </div>`;
+}
+
+function renderReport(view, list){
+  list.sort((a,b) => new Date(b.date) - new Date(a.date));
+  const container = document.getElementById('view-'+view);
+
+  // summary counts
+  const counts = {};
+  list.forEach(r => r.issues.forEach(iss => counts[iss] = (counts[iss]||0)+1));
+
+  let html = '';
+  html += `<div class="summary">
+    <div class="stat"><b>${list.length}</b>Registros</div>
+    <div class="stat"><b>${Object.keys(counts).length}</b>Tipos de hallazgo distintos</div>
+  </div>`;
+  html += `<button class="pdf-btn" onclick="exportPDF('${view}')">📄 Exportar a PDF</button>`;
+
+  if(list.length === 0){
+    html += `<div class="empty">No hay registros en este periodo.<br>Toca "Nuevo Registro de Calidad" para agregar uno.</div>`;
+  } else {
+    html += `<div class="section-title">Registros</div>`;
+    list.forEach(r => { html += recordCardHtml(r); });
+  }
+  container.innerHTML = html;
+}
+
+function renderHistory(searchTerm){
+  const container = document.getElementById('view-history');
+  const term = (searchTerm || '').toLowerCase().trim();
+
+  let list = records.slice().sort((a,b) => new Date(b.date) - new Date(a.date));
+  if(term){
+    list = list.filter(r =>
+      formatDate(r.date).toLowerCase().includes(term) ||
+      r.date.includes(term) ||
+      (r.notes && r.notes.toLowerCase().includes(term)) ||
+      r.issues.some(i => i.toLowerCase().includes(term))
+    );
+  }
+
+  let html = `<div class="card search-box">
+    <label class="field-label">Buscar</label>
+    <input type="text" id="history-search" placeholder="Buscar por fecha, hallazgo o nota..." value="${escapeHtml(searchTerm||'')}" oninput="renderHistory(this.value)">
+  </div>`;
+  html += `<div class="summary">
+    <div class="stat"><b>${list.length}</b>${term ? 'Resultados' : 'Registros en total'}</div>
+  </div>`;
+
+  if(list.length === 0){
+    html += `<div class="empty">${term ? 'No se encontraron registros que coincidan.' : 'Aún no hay registros guardados.<br>Toca "Nuevo Registro de Calidad" para agregar el primero.'}</div>`;
+  } else {
+    list.forEach(r => { html += recordCardHtml(r); });
+  }
+  container.innerHTML = html;
+
+  // keep focus in the search box while typing
+  const input = document.getElementById('history-search');
+  if(document.activeElement !== input && searchTerm){
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+}
+
+function renderChart(){
+  const container = document.getElementById('view-chart');
+
+  if(records.length === 0){
+    container.innerHTML = `<div class="empty">Aún no hay datos suficientes para mostrar gráficos.<br>Registra al menos un control de calidad primero.</div>`;
+    return;
+  }
+
+  // Hallazgos más frecuentes
+  const counts = {};
+  records.forEach(r => r.issues.forEach(iss => counts[iss] = (counts[iss]||0)+1));
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  const maxCount = sorted.length ? sorted[0][1] : 1;
+
+  let html = `<div class="summary">
+    <div class="stat"><b>${records.length}</b>Registros totales</div>
+    <div class="stat"><b>${sorted.length}</b>Tipos de hallazgo distintos</div>
+  </div>`;
+
+  html += `<div class="card">
+    <div class="section-title" style="margin-top:0;">Hallazgos más frecuentes</div>`;
+  sorted.forEach(([issue,count]) => {
+    const pct = Math.round((count/maxCount)*100);
+    html += `<div class="bar-row">
+      <div class="bar-label"><span>${escapeHtml(issue)}</span><span>${count}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Registros por mes (últimos 6 meses)
+  const now = new Date();
+  const months = [];
+  for(let i=5; i>=0; i--){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    months.push(d);
+  }
+  const monthCounts = months.map(m => records.filter(r => {
+    const d = new Date(r.date);
+    return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
+  }).length);
+  const maxMonth = Math.max(1, ...monthCounts);
+
+  html += `<div class="card">
+    <div class="section-title" style="margin-top:0;">Registros por mes</div>
+    <div class="month-chart">`;
+  months.forEach((m,i) => {
+    const h = Math.round((monthCounts[i]/maxMonth)*100);
+    const label = m.toLocaleDateString('es-ES', {month:'short'});
+    html += `<div class="month-col">
+      <div class="month-count">${monthCounts[i]}</div>
+      <div class="month-bar" style="height:${h}%;"></div>
+      <div class="month-label">${label}</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  container.innerHTML = html;
+}
+
+function formatDate(str){
+  const d = new Date(str+'T00:00:00');
+  return d.toLocaleDateString('es-ES', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+async function saveRecord(){
+  if(isSaving) return; // guard against double-tap while a save is already in flight
+  if(isProcessingPhotos){
+    alert('Espera a que las fotos terminen de procesarse antes de guardar.');
+    return;
+  }
+
+  const date = document.getElementById('f-date').value;
+  if(!date){ alert('Selecciona una fecha.'); return; }
+
+  const checked = Array.from(document.querySelectorAll('#checklist input:checked')).map(c => c.value);
+  const issues = checked.concat(currentOthers);
+  if(issues.length === 0){ alert('Marca al menos un hallazgo, o agrégalo en "Otros".'); return; }
+
+  const notes = document.getElementById('f-notes').value.trim();
+  const record = {
+    id: 'r' + Date.now() + Math.random().toString(36).slice(2,7),
+    date, issues, notes, photos: currentPhotos.slice(),
+    createdAt: new Date().toISOString()
+  };
+
+  isSaving = true;
+  updateSaveButtonState();
+
+  const msg = document.getElementById('save-msg');
+  msg.style.background = ''; msg.style.color = '';
+  msg.textContent = 'Guardando...';
+  msg.className = 'msg ok';
+
+  records.push(record);
+
+  try{
+    // Save the photos FIRST, then the metadata that references them. This way, if the
+    // photo upload fails partway through, we never end up with a saved record that
+    // claims to have photos it doesn't actually have (a "broken" record).
+    if(record.photos.length){
+      await persistPhotos(record.id, record.photos);
+    }
+    await persistMeta();
+  }catch(e){
+    console.error('Error al guardar el registro', e);
+    records.pop();
+    if(record.photos.length){
+      try{ await storageDelete(PHOTO_KEY_PREFIX + record.id); }catch(_e){}
+    }
+    const reason = (e && e.message) ? e.message : 'Motivo desconocido. Intenta con menos fotos o de nuevo.';
+    msg.textContent = '✗ No se pudo guardar. ' + reason;
+    msg.style.background = '#fde8e8'; msg.style.color = '#a92222';
+    // Show the real reason directly in the toast too (not just the small text below the
+    // button), since on mobile the toast is what's actually visible/noticed.
+    showToast('✗ ' + reason, 'error');
+    isSaving = false;
+    updateSaveButtonState();
+    return;
+  }
+
+  msg.textContent = '✓ Registro guardado correctamente.';
+  showToast('✓ Registro guardado correctamente', 'ok');
+
+  document.getElementById('f-notes').value = '';
+  currentOthers = [];
+  currentPhotos = [];
+  buildChecklist();
+  renderOthers();
+  renderPhotoGrid();
+  isSaving = false;
+  updateSaveButtonState();
+}
+
+async function deleteRecord(id){
+  if(!confirm('¿Eliminar este registro?')) return;
+  records = records.filter(r => r.id !== id);
+  await persistMeta();
+  try{ await storageDelete(PHOTO_KEY_PREFIX + id); }catch(e){ /* key may already be gone */ }
+  // re-render whichever view is open
+  ['weekly','monthly','annual','general'].forEach(v => {
+    if(document.getElementById('view-'+v).style.display === 'block'){
+      const lists = {weekly: filterByDays(7), monthly: filterByMonth(), annual: filterByYear(), general: records.slice()};
+      renderReport(v, lists[v]);
+    }
+  });
+  if(document.getElementById('view-history').style.display === 'block'){
+    const term = document.getElementById('history-search') ? document.getElementById('history-search').value : '';
+    renderHistory(term);
+  }
+  if(document.getElementById('view-chart').style.display === 'block'){
+    renderChart();
+  }
+  showToast('🗑️ Registro eliminado', 'ok');
+}
+
+async function persistMeta(){
+  const meta = records.map(r => ({
+    id: r.id, date: r.date, issues: r.issues, notes: r.notes,
+    createdAt: r.createdAt, photoCount: (r.photos && r.photos.length) || 0
+  }));
+  // storageSet now throws a descriptive error itself (quota, size, etc.) instead of
+  // returning null, so we just let that propagate up to saveRecord's catch block.
+  await storageSet(STORAGE_KEY, JSON.stringify(meta));
+}
+
+async function persistPhotos(id, photos){
+  const sizeBytes = photos.reduce((sum,p) => sum + p.length, 0);
+  console.log('Guardando fotos, tamaño aproximado (bytes):', sizeBytes, 'clave:', PHOTO_KEY_PREFIX + id);
+  await storageSet(PHOTO_KEY_PREFIX + id, JSON.stringify(photos));
+}
+
+async function loadRecords(){
+  let meta = [];
+  try{
+    const res = await storageGet(STORAGE_KEY);
+    meta = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    meta = [];
+  }
+
+  const withPhotos = await Promise.all(meta.map(async (r) => {
+    let photos = [];
+    if(r.photoCount){
+      try{
+        const res = await storageGet(PHOTO_KEY_PREFIX + r.id);
+        photos = res && res.value ? JSON.parse(res.value) : [];
+      }catch(e){
+        photos = [];
+      }
+    }
+    return { ...r, photos };
+  }));
+
+  records = withPhotos;
+}
+
+function buildFindingsChartImage(list){
+  const counts = {};
+  list.forEach(r => r.issues.forEach(iss => counts[iss] = (counts[iss]||0)+1));
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  const width = 1000, rowH = 54, paddingTop = 24, paddingBottom = 24;
+  const height = paddingTop + paddingBottom + Math.max(1,sorted.length) * rowH;
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+
+  if(sorted.length === 0){
+    ctx.fillStyle = '#5b6674';
+    ctx.font = '26px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Sin hallazgos registrados en este periodo', width/2, height/2);
+    return { dataUrl: canvas.toDataURL('image/png'), width, height };
+  }
+
+  const maxCount = sorted[0][1];
+  const labelWidth = 340;
+  const barMaxWidth = width - labelWidth - 90;
+  const barStartX = labelWidth;
+  ctx.textBaseline = 'middle';
+
+  sorted.forEach(([issue, count], i) => {
+    const cy = paddingTop + i * rowH + rowH / 2;
+    ctx.font = '25px Arial';
+    ctx.fillStyle = '#1c2430';
+    ctx.textAlign = 'right';
+    let label = issue;
+    if(ctx.measureText(label).width > labelWidth - 14){
+      while(label.length > 0 && ctx.measureText(label + '…').width > labelWidth - 14){
+        label = label.slice(0, -1);
+      }
+      label += '…';
+    }
+    ctx.fillText(label, labelWidth - 14, cy);
+
+    const barW = Math.max(4, (count / maxCount) * barMaxWidth);
+    ctx.fillStyle = '#f5820e';
+    ctx.fillRect(barStartX, cy - 16, barW, 32);
+
+    ctx.fillStyle = '#1c2430';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 25px Arial';
+    ctx.fillText(String(count), barStartX + barW + 12, cy);
+  });
+
+  return { dataUrl: canvas.toDataURL('image/png'), width, height };
+}
+
+function buildMonthChartImage(list){
+  const now = new Date();
+  const months = [];
+  for(let i = 5; i >= 0; i--){
+    months.push(new Date(now.getFullYear(), now.getMonth() - i, 1));
+  }
+  const monthCounts = months.map(m => list.filter(r => {
+    const d = new Date(r.date);
+    return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
+  }).length);
+  const maxMonth = Math.max(1, ...monthCounts);
+
+  const width = 1000, height = 520;
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+
+  const chartTop = 60, chartBottom = height - 90;
+  const chartHeight = chartBottom - chartTop;
+  const colW = width / months.length;
+  const barW = colW * 0.42;
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  months.forEach((m, i) => {
+    const cx = colW * i + colW / 2;
+    const h = (monthCounts[i] / maxMonth) * chartHeight;
+    const barX = cx - barW / 2;
+    const barY = chartBottom - h;
+
+    ctx.fillStyle = '#1f7fd1';
+    ctx.fillRect(barX, barY, barW, Math.max(2, h));
+
+    ctx.fillStyle = '#1c2430';
+    ctx.font = 'bold 28px Arial';
+    ctx.fillText(String(monthCounts[i]), cx, barY - 22);
+
+    ctx.font = '26px Arial';
+    ctx.fillStyle = '#5b6674';
+    let label = m.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+    label = label.charAt(0).toUpperCase() + label.slice(1);
+    ctx.fillText(label, cx, chartBottom + 34);
+  });
+
+  ctx.strokeStyle = '#dfe3e8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(20, chartBottom);
+  ctx.lineTo(width - 20, chartBottom);
+  ctx.stroke();
+
+  return { dataUrl: canvas.toDataURL('image/png'), width, height };
+}
+
+function exportPDF(view){
+  const lists = {weekly: filterByDays(7), monthly: filterByMonth(), annual: filterByYear(), general: records.slice()};
+  const list = lists[view].slice().sort((a,b)=> new Date(a.date)-new Date(b.date));
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const pageH = doc.internal.pageSize.getHeight();
+  const marginX = 14;
+  let y = 18;
+
+  doc.setFontSize(16);
+  doc.setFont(undefined,'bold');
+  doc.text('Reporte de Control de Calidad — ' + titles[view][0].replace(/^\S+\s/,''), marginX, y);
+  y += 7;
+  doc.setFontSize(12);
+  doc.setFont(undefined,'bold');
+  doc.setTextColor(245,130,14);
+  doc.text('Proyecto Divisa La Arena', marginX, y);
+  doc.setTextColor(0,0,0);
+  y += 7;
+  doc.setFontSize(10);
+  doc.setFont(undefined,'normal');
+  doc.text('Generado: ' + new Date().toLocaleString('es-ES'), marginX, y);
+  y += 4;
+  doc.text('Total de registros: ' + list.length, marginX, y);
+  y += 9;
+
+  if(list.length === 0){
+    doc.text('No hay registros en este periodo.', marginX, y);
+  } else {
+    const pageW = doc.internal.pageSize.getWidth();
+    const imgWidth = pageW - marginX * 2;
+
+    const findingsImg = buildFindingsChartImage(list);
+    const findingsH = imgWidth * (findingsImg.height / findingsImg.width);
+    if(y + findingsH + 14 > pageH - 15){ doc.addPage(); y = 18; }
+    doc.setFontSize(12);
+    doc.setFont(undefined,'bold');
+    doc.text('Hallazgos más frecuentes', marginX, y);
+    y += 5;
+    doc.addImage(findingsImg.dataUrl, 'PNG', marginX, y, imgWidth, findingsH);
+    y += findingsH + 10;
+
+    const monthImg = buildMonthChartImage(list);
+    const monthH = imgWidth * (monthImg.height / monthImg.width);
+    if(y + monthH + 14 > pageH - 15){ doc.addPage(); y = 18; }
+    doc.setFontSize(12);
+    doc.setFont(undefined,'bold');
+    doc.text('Registros por mes', marginX, y);
+    y += 5;
+    doc.addImage(monthImg.dataUrl, 'PNG', marginX, y, imgWidth, monthH);
+    y += monthH + 12;
+
+    doc.addPage(); y = 18;
+    doc.setFontSize(13);
+    doc.setFont(undefined,'bold');
+    doc.text('Detalle de registros', marginX, y);
+    y += 9;
+    doc.setFont(undefined,'normal');
+  }
+
+  list.forEach(r => {
+    const photoCount = r.photos ? r.photos.length : 0;
+    const photoRows = Math.ceil(photoCount / 5);
+    const linesNeeded = 12 + r.issues.length * 5 + (r.notes ? 6 : 0) + photoRows * 40;
+    if(y + Math.min(linesNeeded, pageH - 33) > pageH - 15){ doc.addPage(); y = 18; }
+
+    doc.setFont(undefined,'bold');
+    doc.setFontSize(11);
+    doc.text(formatDate(r.date), marginX, y);
+    y += 6;
+    doc.setFont(undefined,'normal');
+    doc.setFontSize(10);
+    r.issues.forEach(iss => {
+      const lines = doc.splitTextToSize('• ' + iss, 180);
+      lines.forEach(line => {
+        if(y > pageH - 15){ doc.addPage(); y = 18; }
+        doc.text(line, marginX + 2, y); y += 5;
+      });
+    });
+    if(r.notes){
+      const nlines = doc.splitTextToSize('Notas: ' + r.notes, 180);
+      doc.setFont(undefined,'italic');
+      nlines.forEach(line => {
+        if(y > pageH - 15){ doc.addPage(); y = 18; }
+        doc.text(line, marginX + 2, y); y += 5;
+      });
+      doc.setFont(undefined,'normal');
+    }
+    if(photoCount){
+      y += 2;
+      const thumb = 34, gap = 3;
+      if(y + thumb > pageH - 12){ doc.addPage(); y = 18; }
+      let x = marginX + 2;
+      r.photos.forEach((p, pi) => {
+        if(x + thumb > 196){ x = marginX + 2; y += thumb + gap; }
+        if(y + thumb > pageH - 12){ doc.addPage(); y = 18; x = marginX + 2; }
+        try{ doc.addImage(p, 'JPEG', x, y, thumb, thumb); }catch(e){}
+        x += thumb + gap;
+      });
+      y += thumb + 4;
+    }
+    y += 3;
+    doc.setDrawColor(220);
+    doc.line(marginX, y-2, 196, y-2);
+    y += 2;
+  });
+
+  doc.save('control-calidad-' + view + '-' + todayStr() + '.pdf');
+}
+
+(async function init(){
+  await loadRecords();
+})();
+</script>
+
+</body>
+</html>
